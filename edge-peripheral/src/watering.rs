@@ -47,7 +47,7 @@ impl Watering for GpioWatering<'_> {
 
 #[cfg(feature = "watering-gpio")]
 pub fn new_gpio_watering<'a>(
-    pin: esp_hal::peripherals::GPIO19<'a>,
+    pin: esp_hal::peripherals::GPIO2<'a>,
     config: esp_hal::gpio::OutputConfig,
 ) -> GpioWatering<'a> {
     let motor = Output::new(pin, Level::Low, config);

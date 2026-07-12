@@ -257,8 +257,11 @@ pub async fn process<P: Processor>(
             let battery = BatteryMeasurement::new(adc, pin);
             let mut gauge = Gauge::new(i2c_pcb_refcell, i2c_ext_refcell, pcb_pwr, battery);
 
+            let watering_low_power = Output::new(peripherals.GPIO19, esp_hal::gpio::Level::Low, OutputConfig::default());
+            watering_low_power.set_low();
+
             #[cfg(feature = "watering-gpio")]
-            let mut gpio_watering = new_gpio_watering(peripherals.GPIO19, output_config);
+            let mut gpio_watering = new_gpio_watering(peripherals.GPIO2, output_config);
 
             #[cfg(not(feature = "watering-gpio"))]
             let mut noop_watering = NoopWatering;
