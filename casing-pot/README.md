@@ -39,6 +39,33 @@ Previews need OpenGL. Set `view` in `assembly.scad` to full, back, exploded or s
 
 A diaphragm or other self-priming pump is needed: the pump sits above the water. Submersible pumps will not work in this bay.
 
+## Parts: function and mounting
+
+"None" means it slides, hooks or rests in place. For the build order see [Assemble](#assemble).
+
+| Part | What it does | Materials to mount | How to mount |
+|---|---|---|---|
+| **Tank** | | | |
+| `tank` | Holds the water, carries the pot, fill scoop at the front | None | Stands on a flat surface |
+| `cap` | Covers the scoop: keeps insects and light out, vent hole lets air in | None | Lay it in the scoop, lift it to fill |
+| `bracket` | Holds the stem and pump tube in position | None | Hook over the tank's back rim from above |
+| `stem` | Dry tube with the reed switches, guides the float | Reed switches, resistors, sealant for the top | Drop into the bracket from above until the collar rests on it |
+| `float` | Rises with the water, its magnets switch the reeds | 4x magnets 4 x 3 mm, glue, epoxy to seal | Glue magnets in the top pockets, same pole up, then push onto the stem from below |
+| `strainer` | Keeps roots out of the pump, weighs down the tube end | 6 mm tube | Push the tube into the top, stand it on the tank floor |
+| **Pot** | | | |
+| `pot` | Holds soil and plant, drains into the tank, rails carry the electronics | None | Lower into the tank, back recess over the tube and level cable |
+| `gutter` | Spreads the water over the soil through drip holes | None (tube pushes into its socket) | Hook over the back and left rim |
+| `probe_clip` | Holds the soil probe PCB in the soil | 2x M2x6 | Screw the probe to the clip, hook over the right rim |
+| `probe_cover` | Shields the probe electronics from water and soil | None | Slide down over the clip after the probe is fitted |
+| **Electronics** | | | |
+| `column` | Houses electronics (top) and pump (bottom), carries the tube channel | None | Slide down the rails on the back of the pot |
+| `sled` | Holds the controller PCB, slides out for service | 4x M2x6 | Screw the PCB to its posts, slide into the column from the top |
+| `hood` | Roof over the PCB, with light window and air slots for the sensors | 2x M3x20, 12 x 12 x 1 mm clear sheet, glue | Glue the sheet in the window recess, screw the hood to the sled from the back |
+| `cradle` | Holds the pump | 2x zip ties | Strap the pump on, slide into the column from below |
+| `skirt` | Hides the tube below the column, keeps the cradle from dropping out | 2x M3x10 | Push into the column from below, one screw through each side |
+
+`fit_coupon` is only a print test and is not mounted.
+
 ## Assemble
 
 1. Glue magnets in the float, same pole up, and seal them. Hang the bracket on the tank's back rim, drop in the stem, push the float on from below, fit tube and strainer.
