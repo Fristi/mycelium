@@ -1,0 +1,4 @@
+(fp_lib_table
+  (lib (name soilsensor)(type KiCad)(uri ${KIPRJMOD}/soilsensor.pretty)(options "")(descr ""))
+  (lib (name ROHM)(type KiCad)(uri /home/hans/projects/soilsensor/soilsensor/ROHM.pretty)(options "")(descr ""))
+)
