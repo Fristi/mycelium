@@ -38,6 +38,56 @@ pub enum WifiProvisionerMode {
     System,
 }
 
+/// GPIO line offsets on `gpiochip` (H618: bank * 32 + pin, e.g. PH2 = 7 * 32 + 2 = 226).
+#[derive(Debug, Clone, Copy)]
+pub struct LcdPins {
+    pub dc: u32,
+    pub rst: u32,
+    pub bl: u32,
+}
+
+/// Waveshare 1.8" LCD (ST7735S) on SPI.
+#[derive(Args, Debug, Clone)]
+#[command(next_help_heading = "LCD")]
+pub struct LcdConfig {
+    #[arg(long = "lcd-spi-path", env = "APP.LCD.SPI_PATH", default_value = "/dev/spidev1.0")]
+    pub spi_path: String,
+    #[arg(long = "lcd-spi-hz", env = "APP.LCD.SPI_HZ", default_value_t = 16_000_000)]
+    pub spi_hz: u32,
+    #[arg(long = "lcd-gpiochip", env = "APP.LCD.GPIOCHIP", default_value = "/dev/gpiochip0")]
+    pub gpiochip: String,
+    /// Data/command line. The LCD is disabled unless DC, RST and BL are all set.
+    #[arg(long = "lcd-dc-pin", env = "APP.LCD.DC_PIN")]
+    pub dc_pin: Option<u32>,
+    #[arg(long = "lcd-rst-pin", env = "APP.LCD.RST_PIN")]
+    pub rst_pin: Option<u32>,
+    #[arg(long = "lcd-bl-pin", env = "APP.LCD.BL_PIN")]
+    pub bl_pin: Option<u32>,
+    /// Flip the landscape image if the module is mounted the other way round.
+    #[arg(long = "lcd-rotate-180", env = "APP.LCD.ROTATE_180", default_value_t = false)]
+    pub rotate_180: bool,
+    /// Swap red and blue.
+    #[arg(long = "lcd-bgr", env = "APP.LCD.BGR", default_value_t = false)]
+    pub bgr: bool,
+    #[arg(long = "lcd-invert", env = "APP.LCD.INVERT", default_value_t = false)]
+    pub invert: bool,
+    /// Panel offset inside the 132x162 controller framebuffer (native orientation).
+    #[arg(long = "lcd-offset-x", env = "APP.LCD.OFFSET_X", default_value_t = 2)]
+    pub offset_x: u16,
+    #[arg(long = "lcd-offset-y", env = "APP.LCD.OFFSET_Y", default_value_t = 1)]
+    pub offset_y: u16,
+}
+
+impl LcdConfig {
+    pub fn pins(&self) -> Option<LcdPins> {
+        Some(LcdPins {
+            dc: self.dc_pin?,
+            rst: self.rst_pin?,
+            bl: self.bl_pin?,
+        })
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct AppConfig {
     pub backend_url: String,
@@ -52,6 +102,7 @@ pub struct AppConfig {
     pub wifi_provisioner: WifiProvisionerMode,
     /// Wireless interface for `system` WiFi provisioning (default: wlan0).
     pub wifi_interface: Option<String>,
+    pub lcd: LcdConfig,
 }
 
 #[derive(Args, Debug)]
@@ -107,6 +158,8 @@ struct AppConfigParser {
     auth0: Auth0Args,
     #[command(flatten)]
     wifi: WifiArgs,
+    #[command(flatten)]
+    lcd: LcdConfig,
 }
 
 impl TryFrom<AppConfigParser> for AppConfig {
@@ -135,6 +188,7 @@ impl TryFrom<AppConfigParser> for AppConfig {
             wifi,
             wifi_provisioner: parser.wifi_provisioner,
             wifi_interface: parser.wifi_interface,
+            lcd: parser.lcd,
         })
     }
 }
