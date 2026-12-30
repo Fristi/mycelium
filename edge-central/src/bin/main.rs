@@ -75,7 +75,7 @@ async fn work() -> anyhow::Result<()> {
         }
     };
 
-    let status = Arc::new(Mutex::new(crate::status::make_status()?));
+    let status = Arc::new(Mutex::new(crate::status::make_status(&app_config.lcd)?));
     let page_secs = Duration::from_secs(app_config.status_display_page_secs);
     tokio::spawn(crate::status::display_loop::run_sync_summary_display(
         Arc::clone(&sync_session_repo),

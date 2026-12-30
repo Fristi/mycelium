@@ -40,32 +40,41 @@ just central-build-roll
 ### Orange Pi Zero 2W
 To run edge-central on a OrangePi you can use the `DietPi_OrangePiZero2W-ARMv8-Trixie` distribution
 
-To connect an 0.91 inch OLED Display 128*32 pixels White - I2C with SSD1306 you need to connect it to the GPIO headers of the Orange Pi
+### Status display: Waveshare 1.8" LCD
 
-![wiring](https://lh6.googleusercontent.com/proxy/dap_AdqlDHhF1VcgtIjEuCAcxUk5Qa8dccYOqOGKaTpTVcN1lZ0mcJ4iw7tUG7I4vmrRoI-UjGsRJijyxoyOND90SnrnWNAKiGQFDnWNwdcT_sORN8eRLk-hUbxc0GqwiVD97HznX0Ia96T7ANes)
+The hub shows onboarding progress and per-station sync summaries on a [Waveshare 1.8inch LCD Module](https://www.waveshare.com/wiki/1.8inch_LCD_Module) (ST7735S, 128x160, 65K colours, SPI), used in landscape. The `casing-hub` model is sized for this module.
 
-As you can see you different options, but I went for the SDA (PI10) and SCL (PI9) setup. 
+Wire it to SPI1 on the Orange Pi Zero 2W 40-pin header:
 
-To figure out how this is wired into the kernel you need the dtc (device tree compiler)
+| LCD | Orange Pi Zero 2W |
+| --- | --- |
+| VCC | 3.3V (pin 1) |
+| GND | GND (pin 6) |
+| DIN | SPI1 MOSI (pin 19) |
+| CLK | SPI1 CLK (pin 23) |
+| CS  | SPI1 CS0 (pin 24) |
+| DC  | any free GPIO |
+| RST | any free GPIO |
+| BL  | any free GPIO |
+
+Check the pin numbers against the Orange Pi Zero 2W pinout before you power it.
+
+Enable spidev on DietPi by adding these lines to `/boot/dietpiEnv.txt` and rebooting:
 
 ```
-apt-get install device-tree-compiler
-dtc --sort -I fs -O dts  /sys/firmware/devicetree/base > dts-spi-out.txt
+overlays=spi-spidev
+param_spidev_spi_bus=1
 ```
 
-In this text file you see how i2c and the respective busses are wired.
+`/dev/spidev1.0` should now exist. Then set the GPIO line offsets for DC, RST and BL (`APP.LCD.DC_PIN`, `APP.LCD.RST_PIN`, `APP.LCD.BL_PIN`). On the H618 a line offset is `bank * 32 + pin`, with A = 0, so PH2 is `7 * 32 + 2 = 226`. `gpioinfo` (package `gpiod`) lists the lines. The LCD stays off and the status is only logged until all three are set. See `.env.sample` for the rotation, colour order and offset settings to use if the image looks wrong.
 
-In the end ChatGPT stumbled upon this fragment suggested that this fragment should match the PI10 and PI9 setup
+The UI lives in `ui/status.slint` and is built with [Slint](https://slint.dev) in its MCU mode: software renderer, no system fonts, and glyphs from the bundled Inter font pre-rendered at build time. Use the Slint VS Code extension for a live preview, or render PNG snapshots of every screen:
 
 ```
-i2c3-pg-pins {
-    function = "i2c3";
-    phandle = <0x61>;
-    pins = "PG17", "PG18";
-};
+STATUS_SNAPSHOT_DIR=target/status-snapshots cargo test renders_all_screens
 ```
 
-These correspond with physical wire setup, so it's connected to `i2c-3` which is located at `/dev/i2c-3`
+**License note:** Slint's royalty-free license does not cover embedded devices, so the `edge-central` binary uses Slint under GPLv3. The Apache-2.0 sources stay Apache-2.0, but a distributed hub binary is GPLv3.
 
 ### BLE onboarding WiFi
 

@@ -20,13 +20,20 @@ impl Status for NoopStatus {
     }
 
     fn show_sync_summary(&mut self, summary: &SyncSummaryDisplay) -> anyhow::Result<()> {
-        info!(
-            line1 = %summary.lines[0],
-            line2 = %summary.lines[1],
-            line3 = %summary.lines[2],
-            page = ?summary.page,
-            "sync summary display"
-        );
+        match summary {
+            SyncSummaryDisplay::Empty => info!("sync summary display: no stations"),
+            SyncSummaryDisplay::Station(s) => info!(
+                station = %s.title,
+                measurements = %s.measurements,
+                waterings = %s.waterings,
+                last_watered = %s.last_watered,
+                drift = %s.drift,
+                last_sync = %s.last_sync,
+                battery = ?s.battery_pct,
+                page = ?s.page,
+                "sync summary display"
+            ),
+        }
         Ok(())
     }
 }

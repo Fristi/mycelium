@@ -31,15 +31,17 @@ reqwest-tracing = "0.5.8"
 uuid = "1.18.1"
 btleplug = "0.11.8"
 heapless = "0.9.3"
+slint = { version = "1.19", default-features = false, features = ["compat-1-2", "renderer-software", "unsafe-single-threaded", "libm"] }
 
 [target.'cfg(all(target_os = "linux", target_arch = "aarch64"))'.dependencies]
 # bluer + btleplug depend on D-Bus on Linux aarch64 (Orange Pi).
 dbus = "0.9.9"
 bluer = { version = "0.17", features = ["full"] }
-ssd1306 = "0.10.0"
 linux-embedded-hal = "0.4.1"
 libc = "0.2"
-embedded-graphics = "0.8.1"
+mipidsi = "0.10"
+embedded-hal = "1.0"
+embedded-graphics-core = "0.4"
 
 [target.'cfg(all(target_os = "linux", target_arch = "aarch64", target_env = "musl"))'.dependencies]
 # Statically link libdbus for musl cross-builds (no system libdbus in the toolchain sysroot).
@@ -47,3 +49,7 @@ dbus = { version = "0.9.9", features = ["vendored"] }
 
 [dev-dependencies]
 serial_test = "3.2.0"
+png = "0.17"
+
+[build-dependencies]
+slint-build = "1.19"

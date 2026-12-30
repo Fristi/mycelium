@@ -63,8 +63,8 @@ where
 
         peripheral.advertise_and_accept().await?;
         self.show_onboarding(OnboardingDisplay {
-            line1: "Waiting WiFi".into(),
-            line2: None,
+            line1: "Waiting for WiFi".into(),
+            line2: Some("Use the Mycelium app to connect".into()),
         })
         .await?;
 
@@ -81,8 +81,8 @@ where
                 .await?;
 
             self.show_onboarding(OnboardingDisplay {
-                line1: "Connecting".into(),
-                line2: Some("WiFi...".into()),
+                line1: "Connecting to WiFi".into(),
+                line2: Some(wifi.ssid.clone()),
             })
             .await?;
 
@@ -100,8 +100,8 @@ where
                         .await?;
                     peripheral.advertise_and_accept().await?;
                     self.show_onboarding(OnboardingDisplay {
-                        line1: "Waiting WiFi".into(),
-                        line2: None,
+                        line1: "Waiting for WiFi".into(),
+                        line2: Some("Use the Mycelium app to connect".into()),
                     })
                     .await?;
                 }
@@ -117,7 +117,7 @@ where
         );
 
         self.show_onboarding(OnboardingDisplay {
-            line1: "Authorize".into(),
+            line1: "Authorize hub".into(),
             line2: Some(device_code.user_code.clone()),
         })
         .await?;
@@ -152,8 +152,8 @@ where
                         .await?;
 
                     self.show_onboarding(OnboardingDisplay {
-                        line1: "Device".into(),
-                        line2: Some("onboarded".into()),
+                        line1: "Hub onboarded".into(),
+                        line2: Some("Ready to sync stations".into()),
                     })
                     .await?;
 

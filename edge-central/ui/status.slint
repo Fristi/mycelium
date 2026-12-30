@@ -1,0 +1,254 @@
+// Status UI for the Waveshare 1.8" LCD (ST7735S), used in landscape: 160x128.
+// Font sizes are literal pixel values on purpose: the build embeds pre-rendered
+// glyphs for exactly these sizes (see build.rs).
+
+import "fonts/Inter-VariableFont.ttf";
+
+export enum Screen { onboarding, empty, station }
+
+global Theme {
+    out property <color> background: #0e1712;
+    out property <color> header: #1d3b2a;
+    out property <color> accent: #6fcf7f;
+    out property <color> label: #8fa39a;
+    out property <color> value: #f2f5f3;
+    out property <color> rule: #24342b;
+    out property <color> good: #4caf50;
+    out property <color> warn: #f0a030;
+    out property <color> bad: #e5484d;
+}
+
+component Row inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    height: 15px;
+
+    Text {
+        x: 6px;
+        text: root.label;
+        color: Theme.label;
+        font-size: 11px;
+        vertical-alignment: center;
+    }
+
+    Text {
+        x: parent.width - self.width - 6px;
+        text: root.value;
+        color: Theme.value;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+}
+
+// Three dots, one lit at a time, so it is visible the hub is alive while waiting.
+// (Built from rectangles: Path needs Slint's std feature, which pulls in fontconfig.)
+component BusyDots inherits Rectangle {
+    property <int> step: Math.mod(animation-tick() / 400ms, 3);
+    width: 34px;
+    height: 6px;
+
+    for i in 3: Rectangle {
+        x: i * 14px;
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: i == root.step ? Theme.accent : Theme.label.with-alpha(0.35);
+    }
+}
+
+component Battery inherits Rectangle {
+    // -1 means unknown
+    in property <int> percent;
+    property <color> level-color: percent > 50 ? Theme.good : percent > 20 ? Theme.warn : Theme.bad;
+    height: 16px;
+
+    Text {
+        x: 6px;
+        text: "Battery";
+        color: Theme.label;
+        font-size: 11px;
+        vertical-alignment: center;
+    }
+
+    if root.percent >= 0: Rectangle {
+        x: 56px;
+        y: (parent.height - self.height) / 2;
+        width: 60px;
+        height: 9px;
+        border-width: 1px;
+        border-color: Theme.label;
+
+        Rectangle {
+            x: 2px;
+            y: 2px;
+            height: parent.height - 4px;
+            width: (parent.width - 4px) * min(max(root.percent, 0), 100) / 100;
+            background: root.level-color;
+        }
+    }
+
+    Text {
+        x: parent.width - self.width - 6px;
+        text: root.percent >= 0 ? "\{root.percent}%" : "unknown";
+        color: root.percent >= 0 ? root.level-color : Theme.label;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+}
+
+export component StatusWindow inherits Window {
+    width: 160px;
+    height: 128px;
+    background: Theme.background;
+    default-font-family: "Inter";
+
+    in property <Screen> screen: Screen.empty;
+
+    in property <string> onboarding-title;
+    in property <string> onboarding-subtitle;
+
+    in property <string> station-title;
+    in property <string> measurements;
+    in property <string> waterings;
+    in property <string> last-watered;
+    in property <string> drift;
+    in property <string> last-sync;
+    in property <int> battery: -1;
+    in property <int> page: 0;
+    in property <int> page-count: 0;
+
+    if root.screen == Screen.onboarding: Rectangle {
+        BusyDots {
+            x: (parent.width - self.width) / 2;
+            y: 24px;
+        }
+
+        Text {
+            y: 44px;
+            width: parent.width;
+            text: root.onboarding-title;
+            color: Theme.value;
+            font-size: 15px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            x: 8px;
+            y: 68px;
+            width: parent.width - 16px;
+            height: 50px;
+            text: root.onboarding-subtitle;
+            color: Theme.accent;
+            font-size: 12px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+
+    if root.screen == Screen.empty: Rectangle {
+        Text {
+            y: 44px;
+            width: parent.width;
+            text: "No stations";
+            color: Theme.value;
+            font-size: 15px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            y: 68px;
+            width: parent.width;
+            text: "Waiting for first sync";
+            color: Theme.label;
+            font-size: 11px;
+            horizontal-alignment: center;
+        }
+    }
+
+    if root.screen == Screen.station: Rectangle {
+        Rectangle {
+            y: 0;
+            height: 18px;
+            background: Theme.header;
+
+            Text {
+                x: 6px;
+                text: root.station-title;
+                color: Theme.value;
+                font-size: 10px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            // Page indicator: dots for a handful of stations, "3/12" beyond that.
+            if root.page-count > 1 && root.page-count <= 6: Rectangle {
+                x: parent.width - self.width - 6px;
+                width: root.page-count * 6px - 2px;
+                height: 4px;
+
+                for i in root.page-count: Rectangle {
+                    x: i * 6px;
+                    width: 4px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background: i + 1 == root.page ? Theme.accent : Theme.label.with-alpha(0.4);
+                }
+            }
+
+            if root.page-count > 6: Text {
+                x: parent.width - self.width - 6px;
+                text: "\{root.page}/\{root.page-count}";
+                color: Theme.label;
+                font-size: 10px;
+                vertical-alignment: center;
+            }
+        }
+
+        Row {
+            y: 21px;
+            label: "Measurements";
+            value: root.measurements;
+        }
+
+        Row {
+            y: 36px;
+            label: "Waterings";
+            value: root.waterings;
+        }
+
+        Row {
+            y: 51px;
+            label: "Last watered";
+            value: root.last-watered;
+        }
+
+        Row {
+            y: 66px;
+            label: "Clock drift";
+            value: root.drift;
+        }
+
+        Row {
+            y: 81px;
+            label: "Last sync";
+            value: root.last-sync;
+        }
+
+        Rectangle {
+            x: 6px;
+            y: 100px;
+            width: parent.width - 12px;
+            height: 1px;
+            background: Theme.rule;
+        }
+
+        Battery {
+            y: 105px;
+            percent: root.battery;
+        }
+    }
+}
